@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>String Matching Algorithm Comparison</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:40px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+
+h1{
+    text-align:center;
+    color:#0d47a1;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#1565c0;
+    color:white;
+    border:none;
+    font-size:18px;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#0d47a1;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:30px;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:12px;
+    text-align:center;
+}
+
+th{
+    background:#1565c0;
+    color:white;
+}
+
+tr:nth-child(even){
+    background:#f5f5f5;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>Comparative Analysis of String Matching Algorithms</h1>
+
+<label>Enter Text</label>
+<input type="text" id="text">
+
+<label>Enter Pattern</label>
+<input type="text" id="pattern">
+
+<button onclick="compareAlgorithms()">Compare Algorithms</button>
+
+<table>
+
+<tr>
+<th>Algorithm</th>
+<th>Matches</th>
+<th>Execution Time (ms)</th>
+</tr>
+
+<tbody id="result"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+function naive(text, pattern){
+
+let matches=0;
+
+for(let i=0;i<=text.length-pattern.length;i++){
+
+let j=0;
+
+for(;j<pattern.length;j++){
+
+if(text[i+j]!=pattern[j])
+break;
+
+}
+
+if(j==pattern.length)
+matches++;
+
+}
+
+return matches;
+
+}
+
+function rabinKarp(text, pattern){
+
+const d=256;
+const q=101;
+
+let n=text.length;
+let m=pattern.length;
+
+let h=1;
+let p=0;
+let t=0;
+let matches=0;
+
+for(let i=0;i<m-1;i++)
+h=(h*d)%q;
+
+for(let i=0;i<m;i++){
+
+p=(d*p+pattern.charCodeAt(i))%q;
+t=(d*t+text.charCodeAt(i))%q;
+
+}
+
+for(let i=0;i<=n-m;i++){
+
+if(p==t){
+
+let j=0;
+
+for(;j<m;j++){
+
+if(text[i+j]!=pattern[j])
+break;
+
+}
+
+if(j==m)
+matches++;
+
+}
+
+if(i<n-m){
+
+t=(d*(t-text.charCodeAt(i)*h)+text.charCodeAt(i+m))%q;
+
+if(t<0)
+t+=q;
+
+}
+
+}
+
+return matches;
+
+}
+
+function computeLPS(pattern){
+
+let lps=new Array(pattern.length).fill(0);
+
+let len=0;
+let i=1;
+
+while(i<pattern.length){
+
+if(pattern[i]==pattern[len]){
+
+len++;
+lps[i]=len;
+i++;
+
+}
+
+else{
+
+if(len!=0)
+len=lps[len-1];
+
+else{
+
+lps[i]=0;
+i++;
+
+}
+
+}
+
+}
+
+return lps;
+
+}
+
+function kmp(text,pattern){
+
+let lps=computeLPS(pattern);
+
+let i=0;
+let j=0;
+let matches=0;
+
+while(i<text.length){
+
+if(text[i]==pattern[j]){
+
+i++;
+j++;
+
+}
+
+if(j==pattern.length){
+
+matches++;
+j=lps[j-1];
+
+}
+
+else if(i<text.length && text[i]!=pattern[j]){
+
+if(j!=0)
+j=lps[j-1];
+
+else
+i++;
+
+}
+
+}
+
+return matches;
+
+}
+
+function compareAlgorithms(){
+
+let text=document.getElementById("text").value;
+let pattern=document.getElementById("pattern").value;
+
+let output="";
+
+let start,end,matches;
+
+start=performance.now();
+matches=naive(text,pattern);
+end=performance.now();
+
+output+=`<tr>
+<td>Naive</td>
+<td>${matches}</td>
+<td>${(end-start).toFixed(5)}</td>
+</tr>`;
+
+start=performance.now();
+matches=rabinKarp(text,pattern);
+end=performance.now();
+
+output+=`<tr>
+<td>Rabin-Karp</td>
+<td>${matches}</td>
+<td>${(end-start).toFixed(5)}</td>
+</tr>`;
+
+start=performance.now();
+matches=kmp(text,pattern);
+end=performance.now();
+
+output+=`<tr>
+<td>KMP</td>
+<td>${matches}</td>
+<td>${(end-start).toFixed(5)}</td>
+</tr>`;
+
+document.getElementById("result").innerHTML=output;
+
+}
+
+</script>
+
+</body>
+</html>
